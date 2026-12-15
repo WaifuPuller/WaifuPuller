@@ -937,7 +937,7 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
                  src: str = "output") -> str:
     def stack(items):
         return "\n  ".join(
-            f'<img src="{src}/{name}.svg" width="100%" alt="{esc(alt)}"/>'
+            f'<img src="{src}/{name}.svg?v=2.1.1" width="100%" alt="{esc(alt)}"/>'
             for name, alt in items
         )
 
