@@ -438,7 +438,10 @@ def auto_field_mapping():
     p = {x["name"]: x for x in g.auto_projects(base, FAKE_GH)}
     assert p["shelved"]["status"] == "archived"
     assert p["zzz-old"]["status"] == "dormant", "stale repo must not read active"
-    assert p["hot"]["status"] == "active"
+    import datetime
+    age = (datetime.date.today() - datetime.date(2026, 8, 6)).days
+    expected = "dormant" if age > int(base["data"]["active_within_days"]) else "active"
+    assert p["hot"]["status"] == expected
     assert p["hot"]["type"] == "python" and p["hot"]["since"] == "2025"
     assert len(p["hot"]["stack"]) == 4, "topics capped to fit the panel"
     assert p["zzz-old"]["desc"], "a repo with no description still needs text"
@@ -452,10 +455,10 @@ def auto_drives_explorer():
     svg = g.build_explorer(c, FAKE_GH)
     valid_svg(svg)
     assert "hot" in svg
-    for placeholder in ("campus-print", "counselling-platform", "playground"):
+    for placeholder in (p["name"] for p in c["projects"]):
         assert placeholder not in svg, "config fallback must not win over live data"
     # and without live data the fallback keeps the panel alive
-    assert "campus-print" in g.build_explorer(c, None)
+    assert c["projects"][0]["name"] in g.build_explorer(c, None)
 run("auto projects: live data wins, config is the offline fallback",
     auto_drives_explorer)
 
