@@ -162,13 +162,14 @@ def auto_projects(cfg: dict, gh: dict | None) -> list:
             status = label(cfg, "explorer.status_active", "active")
 
         stack = r["topics"][:4] or ([r["language"]] if r["language"] else [])
+        curated = next((p for p in cfg.get("projects", []) if p["name"].casefold() == r["name"].casefold()), {})
         out.append({
             "name": r["name"],
             "type": r["language"].lower() if r["language"] else "repository",
             "since": r["created"] or "",
             "status": status,
-            "desc": r["desc"] or no_desc,
-            "stack": stack,
+            "desc": curated.get("desc") or r["desc"] or no_desc,
+            "stack": curated.get("stack") or stack,
             "stars": r["stars"],
         })
     print(f"  projects: {len(out)} pulled from GitHub (forks excluded)")
@@ -939,6 +940,13 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
         )
 
     imgs = stack(sections)
+    if cfg.get("command_center", {}).get("identity_panel"):
+        from urllib.parse import quote
+        user = cfg["identity"]["github_username"]
+        names = cfg.get("data", {}).get("featured_repositories", [])[:6]
+        shortcuts = " &nbsp;·&nbsp; ".join(f'<a href="https://github.com/{quote(user,safe="")}/{quote(name,safe="")}">{esc(name)}</a>' for name in names)
+        if shortcuts:
+            imgs = imgs.replace('alt="repository explorer"/>', 'alt="repository explorer"/>\n  <p>Featured project links: '+shortcuts+'</p>')
 
     # progressive disclosure: each hidden panel is a terminal command
     blocks = []
@@ -992,6 +1000,26 @@ def command_panels(cfg, gh):
     def panel(name, right, height, body):
         return (name, window(cfg, name, name, right, height, body), name.replace("_", " "))
     repos = [r for r in (gh or {}).get("repos", []) if not r["fork"]]
+    identity = cc.get("identity_panel")
+    if identity:
+        b = txt(44, 85, identity["education"], 22)
+        b += txt(44, 113, identity["university"], 15, "text_dim")
+        b += txt(44, 145, identity["availability"], 14, "accent")
+        specialties = identity.get("specialties", [])[:3]
+        for i, item in enumerate(specialties):
+            y = 185 + i*30
+            b += txt(44,y,"> "+item,15)
+        yield panel("whoami", "identity --inspect", 285, b)
+    learning = cc.get("learning", [])
+    if learning:
+        b = ""
+        for i, item in enumerate(learning[:6]):
+            y = 65+i*52
+            b += tile(44,y,912,44)
+            b += txt(60,y+27,"EXPLORING",11,"accent")
+            b += txt(180,y+27,item["name"],14)
+            b += txt(470,y+27,item["detail"],12,"text_dim")
+        yield panel("learning_processes","ps --learning",85+52*len(learning[:6]),b)
     research = cc.get("research")
     if research:
         b = txt(44, 85, research["title"], 24)
@@ -1084,12 +1112,17 @@ def main(argv=None) -> int:
 
     emit(sections, "hero", build_hero(cfg, portrait_uri),
          f'{cfg["identity"]["name"]} — {cfg["os"]["title"]}')
+    extra = list(command_panels(cfg, gh))
+    for name, svg, alt in extra:
+        if name == "whoami":
+            emit(sections, name, svg, alt)
     emit(sections, "explorer", build_explorer(cfg, gh), "repository explorer")
     emit(sections, "packages", build_packages(cfg), "installed packages")
     emit(sections, "timeline", build_timeline(cfg), "system log")
 
-    for name, svg, alt in command_panels(cfg, gh):
-        emit(sections, name, svg, alt)
+    for name, svg, alt in extra:
+        if name != "whoami":
+            emit(sections, name, svg, alt)
 
     h = cfg.get("hidden", {})
     emit(hidden, "manual", build_manual(cfg), "manual page",
@@ -1100,6 +1133,10 @@ def main(argv=None) -> int:
          h.get("secret", {}).get("summary", "cat .secrets"))
 
     emit(tail, "footer", build_footer(cfg), "contact")
+    if cfg.get("command_center", {}).get("wave_footer"):
+        t = cfg["theme"]
+        wave = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75"><path d="M0 35 Q250 0 500 35 T1000 35 V75 H0Z" fill="{t["accent"]}" opacity=".18"/><path d="M0 49 Q250 14 500 49 T1000 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/><path d="M0 62 Q250 35 500 62 T1000 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></svg>'
+        emit(tail, "crimson_wave", wave, "crimson wave")
 
     readme_path.write_text(
         build_readme(cfg, sections, hidden, tail, src), encoding="utf-8")
