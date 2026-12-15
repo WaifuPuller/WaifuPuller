@@ -80,11 +80,11 @@
     <circle cx="56" cy="26.0" r="5.5" fill="#FEBC2E" opacity="0.85"/>
     <circle cx="78" cy="26.0" r="5.5" fill="#28C840" opacity="0.85"/>
     <text class="mono" x="500.0" y="30.0" text-anchor="middle"
-          font-size="12" letter-spacing="1.5" fill="#55555F">arlecchino_os — v1.0.0</text>
+          font-size="12" letter-spacing="1.5" fill="#55555F">arlecchino_os — v2.1.0</text>
     <line x1="0" y1="52" x2="1000" y2="52"
           stroke="#FFFFFF" stroke-opacity="0.06"/>
 
-    <text class="mono in" style="animation-delay:0.35s" x="52" y="108" font-size="12.5" fill="#8B8B98"><tspan fill="#E5484D">&#9656;</tspan>  initializing arlecchino_os v1.0.0</text>
+    <text class="mono in" style="animation-delay:0.35s" x="52" y="108" font-size="12.5" fill="#8B8B98"><tspan fill="#E5484D">&#9656;</tspan>  initializing arlecchino_os v2.1.0</text>
 <text class="mono in" style="animation-delay:0.85s" x="52" y="132" font-size="12.5" fill="#8B8B98"><tspan fill="#E5484D">&#9656;</tspan>  mounting identity ............ ok</text>
 <text class="mono in" style="animation-delay:1.35s" x="52" y="156" font-size="12.5" fill="#8B8B98"><tspan fill="#E5484D">&#9656;</tspan>  loading modules .............. ok</text>
 <text class="mono in" style="animation-delay:1.85s" x="52" y="180" font-size="12.5" fill="#8B8B98"><tspan fill="#E5484D">&#9656;</tspan>  establishing presence ........ ok</text>
