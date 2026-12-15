@@ -41,6 +41,8 @@ def valid_svg(svg: str):
 
 
 base = g.load_config()
+# Generic generator tests exercise legacy ranking independently of persona settings.
+base.get("data", {}).pop("featured_repositories", None)
 
 # ---- 1. baseline -------------------------------------------------
 run("baseline placeholder hero is valid XML, no external refs",
