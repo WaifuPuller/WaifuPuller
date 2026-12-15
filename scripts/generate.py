@@ -115,6 +115,26 @@ def fetch_github(cfg: dict) -> dict | None:
                 "archived": bool(r.get("archived")),
             } for r in repos if not r.get("private", False) and r.get("visibility", "public") == "public"],
         }
+        if cfg.get("command_center", {}).get("activity"):
+            try:
+                token = os.environ.get("CONTRIBUTIONS_TOKEN") or os.environ.get("GITHUB_TOKEN")
+                if token:
+                    query = """query($login: String!) {
+                      user(login: $login) { contributionsCollection {
+                        contributionCalendar { totalContributions weeks {
+                          contributionDays { date weekday contributionCount }
+                        } }
+                      } }
+                    }"""
+                    req = urllib.request.Request("https://api.github.com/graphql",
+                        data=json.dumps({"query": query, "variables": {"login": user}}).encode(),
+                        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                                 "User-Agent": "profile-os-generator"})
+                    with urllib.request.urlopen(req, timeout=15) as response:
+                        result = json.load(response)
+                    live["contributions"] = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+            except Exception as e:
+                print(f"  contribution calendar unavailable ({type(e).__name__})")
         print(f"  live data: {live['public_repos']} repos, "
               f"{live['stars']} stars, {live['followers']} followers")
         return live
@@ -982,6 +1002,7 @@ def command_panels(cfg, gh):
     """Optional, identity-neutral panels. All live metrics are public-repo data."""
     import datetime
     from collections import Counter
+    import math
     cc = cfg.get("command_center") or {}
     t = cfg["theme"]
     def txt(x, y, value, size=15, color="text", anchor="start"):
@@ -992,26 +1013,22 @@ def command_panels(cfg, gh):
         return (name, window(cfg, name, name, right, height, body), name.replace("_", " "))
     repos = [r for r in (gh or {}).get("repos", []) if not r["fork"]]
     if cc.get("activity"):
-        today = datetime.date.today()
-        counts = Counter()
-        for r in repos:
-            try:
-                age = (today - datetime.date.fromisoformat(r["pushed"][:10])).days
-                if 0 <= age < 84:
-                    counts[age] += 1
-            except ValueError:
-                pass
-        b = txt(44, 82, "PUBLIC REPOSITORY LAST-PUSH ACTIVITY / 84 DAYS", 13, "accent")
-        for i in range(84):
-            age = 83-i
-            x = 44+(i//7)*26
-            y = 100+(i%7)*20
-            n = counts[age]
-            b += f'<rect x="{x}" y="{y}" width="21" height="16" rx="3" fill="{t["accent"] if n else t["glass"]}" opacity="{min(1,.35+n*.2) if n else 1}"><title>{esc(today-datetime.timedelta(days=age))}: {n} repositories</title></rect>'
-        b += txt(420, 135, str(sum(counts.values())) if gh else "OFFLINE", 36)
-        b += txt(420, 160, "repositories last pushed in this window", 13, "text_dim")
-        b += txt(420, 192, "Not a commit or contribution heatmap", 12, "text_faint")
-        yield panel("activity_monitor", "activity --public", 270, b)
+        calendar = (gh or {}).get("contributions")
+        b = txt(44, 80, "GITHUB CONTRIBUTIONS / PAST YEAR", 13, "accent")
+        if calendar:
+            weeks = calendar.get("weeks", [])[-54:]
+            for i, week in enumerate(weeks):
+                for day in week.get("contributionDays", []):
+                    n = day["contributionCount"]
+                    x, y = 44+i*17, 101+day["weekday"]*19
+                    opacity = min(1, .30 + .18 * math.log2(n+1)) if n else 1
+                    b += f'<rect x="{x}" y="{y}" width="14" height="16" rx="3" fill="{t["accent"] if n else t["glass"]}" opacity="{opacity:.2f}"><title>{esc(day["date"])}: {n} contributions</title></rect>'
+            b += txt(44, 274, f'{calendar["totalContributions"]:,} contributions', 25)
+            b += txt(956, 274, "Source: GitHub contribution calendar", 12, "text_dim", "end")
+        else:
+            b += txt(44, 135, "Contribution calendar unavailable", 22)
+            b += txt(44, 165, "Requires a GitHub token with contribution-calendar access.", 13, "text_dim")
+        yield panel("activity_monitor", "activity --contributions", 300, b)
     research = cc.get("research")
     if research:
         b = txt(44, 85, research["title"], 24)
