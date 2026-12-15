@@ -475,5 +475,17 @@ def auto_hostile_repos():
 run("auto projects: hostile names and unparseable dates are safe",
     auto_hostile_repos)
 
+def command_center_panels():
+    c = copy.deepcopy(base)
+    panels = list(g.command_panels(c, FAKE_GH))
+    assert len(panels) == 5
+    for name, svg, alt in panels:
+        valid_svg(svg)
+    for name, svg, alt in g.command_panels(c, None):
+        valid_svg(svg)
+    c.pop("command_center", None)
+    assert not list(g.command_panels(c, FAKE_GH))
+run("command center: five panels, offline fallback, optional persona", command_center_panels)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
