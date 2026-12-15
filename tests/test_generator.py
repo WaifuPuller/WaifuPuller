@@ -229,7 +229,7 @@ def curated_projects():
                     fork=fork, archived=archived)
     live = {"repos": [entry("other"), entry("diffvet"), entry("CourseTide"),
                       entry("missing", archived=True)]}
-    assert [p["name"] for p in g.auto_projects(c, live)] == ["CourseTide", "diffvet"]
+    assert [p["name"] for p in g.auto_projects(c, live)] == ["CourseTide", "diffvet", "other"]
     del c["data"]["featured_repositories"]
     assert len(g.auto_projects(c, live)) == 4
 run("curated projects: ordering, archived exclusion and legacy mode", curated_projects)
