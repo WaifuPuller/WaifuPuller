@@ -315,7 +315,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
         note = note[: max_note - 1].rstrip() + "…"
     chip_text = esc(f'{ident["status"]}  —  {note}')
     chip_chars = len(f'{ident["status"]}  —  {note}')
-    chip_w = min(avail, round(chip_chars * 8.0) + 58)
+    chip_w = min(avail, round(chip_chars * 8.4) + 70)
     chip_y = 366
 
     return f"""
@@ -335,7 +335,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
       <circle class="pulse" cx="{PAD_L + 17}" cy="{chip_y + 15}" r="3.6" fill="{t['ok']}"/>
       <circle cx="{PAD_L + 17}" cy="{chip_y + 15}" r="7.5" fill="{t['ok']}" opacity="0.14"/>
       <text class="mono" x="{PAD_L + 31}" y="{chip_y + 19.5}" font-size="11"
-            letter-spacing="1" fill="{t['text_dim']}">{chip_text}</text>
+            letter-spacing="0.3" fill="{t['text_dim']}">{chip_text}</text>
     </g>"""
 
 
@@ -1137,7 +1137,18 @@ def main(argv=None) -> int:
     emit(tail, "footer", build_footer(cfg), "contact")
     if cfg.get("command_center", {}).get("wave_footer"):
         t = cfg["theme"]
-        wave = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75"><path d="M0 35 Q250 0 500 35 T1000 35 V75 H0Z" fill="{t["accent"]}" opacity=".18"/><path d="M0 49 Q250 14 500 49 T1000 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/><path d="M0 62 Q250 35 500 62 T1000 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></svg>'
+        wave = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75">
+<style>
+.a {{ animation: flow 8s linear infinite; }}
+.b {{ animation: flow 12s linear infinite reverse; }}
+.c {{ animation: flow 6s linear infinite; }}
+@keyframes flow {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-500px); }} }}
+@media (prefers-reduced-motion: reduce) {{ .a,.b,.c {{ animation: none; }} }}
+</style>
+<g class="a"><path d="M0 35 Q125 5 250 35 T500 35 T750 35 T1000 35 T1250 35 T1500 35 V75 H0Z" fill="{t["accent"]}" opacity=".18"/></g>
+<g class="b"><path d="M0 49 Q125 15 250 49 T500 49 T750 49 T1000 49 T1250 49 T1500 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/></g>
+<g class="c"><path d="M0 62 Q125 35 250 62 T500 62 T750 62 T1000 62 T1250 62 T1500 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></g>
+</svg>'''
         emit(tail, "crimson_wave", wave, "crimson wave")
 
     if cfg.get("command_center", {}).get("identity_panel"):
