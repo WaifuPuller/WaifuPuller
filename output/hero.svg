@@ -98,10 +98,10 @@
           fill="#8B8B98">AI/ML UNDERGRADUATE</text>
     <text class="in mono" style="animation-delay:3.22s" x="52" y="340"
           font-size="12.5" font-style="italic"
-          fill="#55555F">// necessity is the mother of invention — I keep her busy</text>
+          fill="#8B8B98">// necessity is the mother of invention — I keep her busy</text>
 
     <g class="in" style="animation-delay:3.30s">
-      <rect x="52" y="366" width="375" height="30" rx="15"
+      <rect x="52" y="366" width="450" height="30" rx="15"
             fill="#101018" stroke="#FFFFFF" stroke-opacity="0.09"/>
       <circle class="pulse" cx="69" cy="381" r="3.6" fill="#46C88C"/>
       <circle cx="69" cy="381" r="7.5" fill="#46C88C" opacity="0.14"/>
