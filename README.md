@@ -13,7 +13,7 @@ if you're building your own: take it, fork it, make it yours.
 -->
 
 <div align="center">
-  <img src="output/hero.svg" width="100%" alt="Aaditya Singh — arlecchino_os"/>
+  <img src="output/hero.svg?v=2.1.2" width="100%" alt="Aaditya Singh — arlecchino_os"/>
   <img src="output/whoami.svg" width="100%" alt="whoami"/>
   <img src="output/explorer.svg" width="100%" alt="repository explorer"/>
   <p><a href="https://github.com/WaifuPuller/CourseTide"><img src="output/shortcut_0.svg" width="160" alt="CourseTide"/></a> <a href="https://github.com/WaifuPuller/diffvet"><img src="output/shortcut_1.svg" width="160" alt="diffvet"/></a> <a href="https://github.com/WaifuPuller/MemoLint"><img src="output/shortcut_2.svg" width="160" alt="MemoLint"/></a></p>
@@ -52,7 +52,7 @@ if you're building your own: take it, fork it, make it yours.
 
 <div align="center">
   <img src="output/footer.svg" width="100%" alt="contact"/>
-  <img src="output/crimson_wave.svg" width="100%" alt="crimson wave"/>
+  <img src="output/crimson_wave_live.svg" width="100%" alt="crimson wave"/>
 </div>
 
 <p align="center"><a href="mailto:flash6027@gmail.com">mail</a> &nbsp;&#183;&nbsp; <a href="https://github.com/WaifuPuller">github</a> &nbsp;&#183;&nbsp; <a href="https://github.com/WaifuPuller?tab=repositories">repositories</a> &nbsp;&#183;&nbsp; <a href="https://www.linkedin.com/in/aaditya-singh-408968357">linkedin</a></p>
