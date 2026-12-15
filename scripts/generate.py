@@ -977,6 +977,91 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
             f'{hidden_md}{tail_md}{link_line}')
 
 
+
+def command_panels(cfg, gh):
+    """Optional, identity-neutral panels. All live metrics are public-repo data."""
+    import datetime
+    from collections import Counter
+    cc = cfg.get("command_center") or {}
+    t = cfg["theme"]
+    def txt(x, y, value, size=15, color="text", anchor="start"):
+        return f'<text class="mono" x="{x}" y="{y}" font-size="{size}" fill="{t[color]}" text-anchor="{anchor}">{esc(value)}</text>'
+    def tile(x, y, w, h):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{t["glass"]}" stroke="{t["line"]}" stroke-opacity=".09"/>'
+    def panel(name, right, height, body):
+        return (name, window(cfg, name, name, right, height, body), name.replace("_", " "))
+    repos = [r for r in (gh or {}).get("repos", []) if not r["fork"]]
+    if cc.get("activity"):
+        today = datetime.date.today()
+        counts = Counter()
+        for r in repos:
+            try:
+                age = (today - datetime.date.fromisoformat(r["pushed"][:10])).days
+                if 0 <= age < 84:
+                    counts[age] += 1
+            except ValueError:
+                pass
+        b = txt(44, 82, "PUBLIC REPOSITORY LAST-PUSH ACTIVITY / 84 DAYS", 13, "accent")
+        for i in range(84):
+            age = 83-i
+            x = 44+(i//7)*26
+            y = 100+(i%7)*20
+            n = counts[age]
+            b += f'<rect x="{x}" y="{y}" width="21" height="16" rx="3" fill="{t["accent"] if n else t["glass"]}" opacity="{min(1,.35+n*.2) if n else 1}"><title>{esc(today-datetime.timedelta(days=age))}: {n} repositories</title></rect>'
+        b += txt(420, 135, str(sum(counts.values())) if gh else "OFFLINE", 36)
+        b += txt(420, 160, "repositories last pushed in this window", 13, "text_dim")
+        b += txt(420, 192, "Not a commit or contribution heatmap", 12, "text_faint")
+        yield panel("activity_monitor", "activity --public", 270, b)
+    research = cc.get("research")
+    if research:
+        b = txt(44, 85, research["title"], 24)
+        b += txt(44, 112, research["subtitle"], 13, "text_dim")
+        import math
+        pts = " ".join(f"{44+i*4},{157+math.sin(i*.8)*math.sin(i*.11)*22:.1f}" for i in range(229))
+        b += f'<polyline points="{pts}" fill="none" stroke="{t["accent"]}" stroke-width="1.5" class="pulse"/>'
+        b += txt(956, 190, "illustrative waveform", 10, "text_faint", "end")
+        for i,m in enumerate(research.get("metrics", [])[:4]):
+            x = 44+i*230
+            b += tile(x, 205, 218, 82)+txt(x+15, 244, m["value"], 27)+txt(x+15, 267, m["label"], 11, "accent")
+        yield panel("research_lab", "lab --results", 310, b)
+    if cc.get("network"):
+        projects = auto_projects(cfg, gh) or ([] if gh else cfg.get("projects", [])[:8])
+        b = ""
+        import math
+        nodes = projects[:8]
+        for i,p in enumerate(nodes):
+            a = 2*math.pi*i/max(1,len(nodes))
+            x,y = 500+320*math.cos(a), 220+120*math.sin(a)
+            b += f'<line x1="500" y1="220" x2="{x:.1f}" y2="{y:.1f}" stroke="{t["accent"]}" opacity=".35"/>'
+        b += f'<circle cx="500" cy="220" r="44" fill="{t["glass"]}" stroke="{t["accent"]}" class="pulse"/>'
+        b += txt(500,225,"CORE",15,"accent","middle")
+        for i,p in enumerate(nodes):
+            a = 2*math.pi*i/max(1,len(nodes))
+            x,y = 500+320*math.cos(a),220+120*math.sin(a)
+            b += tile(x-94,y-19,188,38)+txt(x,y+4,p["name"][:25],12,"text","middle")
+        b += txt(500,390,"Featured public repository constellation",12,"text_dim","middle")
+        yield panel("project_network","graph --mounted",415,b)
+    credentials = cc.get("credentials", [])
+    if credentials:
+        b = ""
+        for i,c in enumerate(credentials[:8]):
+            y=65+i*43
+            b += tile(44,y,912,35)+txt(60,y+23,c["issuer"],12,"accent")+txt(250,y+23,c["name"],14)
+        yield panel("credential_vault","certs --list",85+43*len(credentials[:8]),b)
+    if cc.get("telemetry"):
+        counts = Counter(r["language"] for r in repos if r["language"])
+        b = txt(44,80,"PRIMARY LANGUAGE / PUBLIC NON-FORK REPOSITORIES",13,"accent")
+        total = sum(counts.values())
+        for i,(lang,n) in enumerate(counts.most_common(7)):
+            y=105+i*33
+            b += txt(44,y+13,lang,13)+tile(230,y,620,15)
+            b += f'<rect x="230" y="{y}" width="{620*n/max(1,total):.1f}" height="15" rx="7" fill="{t["accent"]}"/>'
+            b += txt(950,y+13,f"{n} repos",12,"text_dim","end")
+        if not total:
+            b += txt(44,125,"Live language data unavailable",14,"text_dim")
+        yield panel("system_telemetry","stats --languages",155+33*len(counts.most_common(7)),b)
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(
@@ -1022,6 +1107,9 @@ def main(argv=None) -> int:
     emit(sections, "explorer", build_explorer(cfg, gh), "repository explorer")
     emit(sections, "packages", build_packages(cfg), "installed packages")
     emit(sections, "timeline", build_timeline(cfg), "system log")
+
+    for name, svg, alt in command_panels(cfg, gh):
+        emit(sections, name, svg, alt)
 
     h = cfg.get("hidden", {})
     emit(hidden, "manual", build_manual(cfg), "manual page",
