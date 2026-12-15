@@ -240,3 +240,23 @@ data:
   refresh_hours: 6
   # a repo pushed to more recently than this counts as "active"
   active_within_days: 90
+
+# Optional Crimson Command Center modules; absent in other personas.
+command_center:
+  research:
+    title: "Audio Deepfake Detection"
+    subtitle: "Mel-spectrogram + ResNet50 | first-author ICMLDE 2026 research"
+    metrics:
+      - { label: "AUDIO SAMPLES", value: "100,000" }
+      - { label: "TEST ACCURACY", value: "83.85%" }
+      - { label: "F1 SCORE", value: "83.97%" }
+      - { label: "EER", value: "16.80%" }
+  credentials:
+    - { issuer: "ORACLE", name: "OCI AI Foundations Associate" }
+    - { issuer: "ORACLE", name: "AI Vector Search Certified Professional" }
+    - { issuer: "NPTEL", name: "Cloud Computing | 90%" }
+    - { issuer: "HACKERRANK", name: "Software Engineer" }
+    - { issuer: "HACKERRANK", name: "SQL Advanced" }
+  telemetry: true
+  activity: true
+  network: true
