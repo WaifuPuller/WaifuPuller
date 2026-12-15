@@ -17,7 +17,6 @@ if you're building your own: take it, fork it, make it yours.
   <img src="output/explorer.svg" width="100%" alt="repository explorer"/>
   <img src="output/packages.svg" width="100%" alt="installed packages"/>
   <img src="output/timeline.svg" width="100%" alt="system log"/>
-  <img src="output/activity_monitor.svg" width="100%" alt="activity monitor"/>
   <img src="output/research_lab.svg" width="100%" alt="research lab"/>
   <img src="output/project_network.svg" width="100%" alt="project network"/>
   <img src="output/credential_vault.svg" width="100%" alt="credential vault"/>
