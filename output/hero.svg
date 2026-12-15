@@ -101,12 +101,12 @@
           fill="#8B8B98">// necessity is the mother of invention — I keep her busy</text>
 
     <g class="in" style="animation-delay:3.30s">
-      <rect x="52" y="366" width="450" height="30" rx="15"
+      <rect x="52" y="366" width="482" height="30" rx="15"
             fill="#101018" stroke="#FFFFFF" stroke-opacity="0.09"/>
       <circle class="pulse" cx="69" cy="381" r="3.6" fill="#46C88C"/>
       <circle cx="69" cy="381" r="7.5" fill="#46C88C" opacity="0.14"/>
       <text class="mono" x="83" y="385.5" font-size="11"
-            letter-spacing="1" fill="#8B8B98">ONLINE  —  AI/ML · research · open to internships</text>
+            letter-spacing="0.3" fill="#8B8B98">ONLINE  —  AI/ML · research · open to internships</text>
     </g>
     
     <g class="frame-in">

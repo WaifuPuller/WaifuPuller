@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75"><path d="M0 35 Q250 0 500 35 T1000 35 V75 H0Z" fill="#E5484D" opacity=".18"/><path d="M0 49 Q250 14 500 49 T1000 49 V75 H0Z" fill="#E5484D" opacity=".35"/><path d="M0 62 Q250 35 500 62 T1000 62 V75 H0Z" fill="#E5484D" opacity=".7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75">
+<style>
+.a { animation: flow 8s linear infinite; }
+.b { animation: flow 12s linear infinite reverse; }
+.c { animation: flow 6s linear infinite; }
+@keyframes flow { from { transform: translateX(0); } to { transform: translateX(-500px); } }
+@media (prefers-reduced-motion: reduce) { .a,.b,.c { animation: none; } }
+</style>
+<g class="a"><path d="M0 35 Q125 5 250 35 T500 35 T750 35 T1000 35 T1250 35 T1500 35 V75 H0Z" fill="#E5484D" opacity=".18"/></g>
+<g class="b"><path d="M0 49 Q125 15 250 49 T500 49 T750 49 T1000 49 T1250 49 T1500 49 V75 H0Z" fill="#E5484D" opacity=".35"/></g>
+<g class="c"><path d="M0 62 Q125 35 250 62 T500 62 T750 62 T1000 62 T1250 62 T1500 62 V75 H0Z" fill="#E5484D" opacity=".7"/></g>
+</svg>
