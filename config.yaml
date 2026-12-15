@@ -27,7 +27,7 @@ portrait:
 
 os:
   title: "arlecchino_os"
-  version: "1.0.0"
+  version: "2.1.0"
 
 theme:
   # Luxury dark — glass, depth, restrained crimson accent
@@ -45,7 +45,7 @@ theme:
 boot:
   # The boot sequence typed in the hero terminal, line by line.
   lines:
-    - "initializing arlecchino_os v1.0.0"
+    - "initializing arlecchino_os v2.1.0"
     - "mounting identity ............ ok"
     - "loading modules .............. ok"
     - "establishing presence ........ ok"
@@ -85,20 +85,27 @@ skills:
       - { name: typescript, channel: learning }
       - { name: java, channel: learning }
       - { name: sql, channel: learning }
-  - group: AI and web
+  - group: ML and data
     items:
       - { name: pytorch, channel: stable }
       - { name: scikit-learn, channel: stable }
       - { name: opencv, channel: stable }
-      - { name: react, channel: learning }
-      - { name: next.js, channel: learning }
-  - group: tools
+      - { name: numpy, channel: learning }
+      - { name: pandas, channel: learning }
+      - { name: tensorflow, channel: learning }
+      - { name: librosa, channel: learning }
+  - group: web and tools
     items:
       - { name: git, channel: stable }
       - { name: mysql, channel: learning }
       - { name: postgresql, channel: learning }
       - { name: powershell, channel: stable }
       - { name: linux, channel: learning }
+      - { name: react, channel: learning }
+      - { name: next.js, channel: learning }
+      - { name: django, channel: learning }
+      - { name: firebase, channel: learning }
+      - { name: aws, channel: learning }
 
 timeline:
   # The system log — the story so far. Last entry pulses as "now".
@@ -124,6 +131,7 @@ contact:
   email: flash6027@gmail.com
   links:
     - { label: github,   url: "https://github.com/WaifuPuller" }
+    - { label: repositories, url: "https://github.com/WaifuPuller?tab=repositories" }
     - { label: linkedin, url: "https://www.linkedin.com/in/aaditya-singh-408968357" }
 
 hidden:
@@ -243,6 +251,16 @@ data:
 
 # Optional Crimson Command Center modules; absent in other personas.
 command_center:
+  identity_panel:
+    education: "B.Tech Artificial Intelligence & Machine Learning"
+    university: "Malla Reddy University | Class of 2028"
+    availability: "Open to AI/ML and software internships"
+    specialties: ["Machine learning & audio research", "Full-stack applications", "AI-assisted developer tooling"]
+  learning:
+    - { name: "Generative AI", detail: "LLM applications and structured outputs" }
+    - { name: "Cloud & deployment", detail: "Application hosting and infrastructure" }
+    - { name: "Software engineering", detail: "Testing, architecture and developer tools" }
+  wave_footer: true
   research:
     title: "Audio Deepfake Detection"
     subtitle: "Mel-spectrogram + ResNet50 | first-author ICMLDE 2026 research"
