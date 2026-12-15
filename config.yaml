@@ -8,10 +8,10 @@ identity:
   name: "Aaditya Singh"         # big display name in the hero
   handle: "aaditya"             # terminal user (aaditya@github)
   github_username: "WaifuPuller"
-  role: "Student"
+  role: "AI/ML Undergraduate"
   tagline: "necessity is the mother of invention — I keep her busy"
   status: "ONLINE"              # status chip text
-  status_note: "student · building · open to collaborate"
+  status_note: "AI/ML · research · open to internships"
 
 portrait:
   # Drop ANY image into assets/portrait/ (png / jpg / jpeg / webp).
@@ -27,7 +27,7 @@ portrait:
 
 os:
   title: "arlecchino_os"
-  version: "1.0.0"
+  version: "2.1.0"
 
 theme:
   # Luxury dark — glass, depth, restrained crimson accent
@@ -45,51 +45,31 @@ theme:
 boot:
   # The boot sequence typed in the hero terminal, line by line.
   lines:
-    - "initializing arlecchino_os v1.0.0"
+    - "initializing arlecchino_os v2.1.0"
     - "mounting identity ............ ok"
     - "loading modules .............. ok"
     - "establishing presence ........ ok"
 
 projects:
-  # FALLBACK ONLY. When data.github_api is on, the explorer is built
-  # from your real repositories — pulled every 6 hours, forks dropped,
-  # ranked by stars then recency, top 8 shown. You never edit this
-  # list; new repos appear on their own.
-  #
-  # These entries are used only when the API is unreachable (offline
-  # build, rate limit, API outage) so the panel never vanishes.
-  - name: campus-print
-    type: web platform
-    since: 2024
+  # Public flagship projects only; used when live data is unavailable.
+  - name: CourseTide
+    type: AI platform
+    since: 2026
     status: active
-    desc: >-
-      Campus printing, reimagined — upload, pay, and pick up
-      without ever standing in a queue.
-    stack: [Next.js, FastAPI, PostgreSQL]
-  - name: counselling-platform
-    type: web platform
-    since: 2024
+    desc: "Adaptive learning paths with prerequisite-aware sequencing."
+    stack: [Python, FastAPI, PostgreSQL]
+  - name: diffvet
+    type: developer tool
+    since: 2026
     status: active
-    desc: >-
-      A calm, private space connecting students with counsellors —
-      scheduling, sessions, and follow-ups in one place.
-    stack: [React, Node.js, MongoDB]
-  - name: ml-experiments
-    type: research
-    since: 2023
-    status: research
-    desc: >-
-      A growing collection of machine-learning experiments —
-      models, notebooks, and the occasional happy accident.
-    stack: [Python, PyTorch, scikit-learn]
-  - name: playground
-    type: sandbox
-    since: 2022
-    status: tinkering
-    desc: >-
-      Where unfinished ideas live. Some graduate into real
-      projects; the rest teach me something on the way out.
-    stack: [Rust, Go, whatever's shiny]
+    desc: "Heuristic code review and risk scoring for Git diffs."
+    stack: [TypeScript, Node.js]
+  - name: MemoLint
+    type: AI developer tool
+    since: 2026
+    status: active
+    desc: "Memory-assisted code review with structured findings."
+    stack: [Python, Hindsight]
 
 skills:
   # Rendered as a package manager listing. "channel" is the honesty
@@ -100,29 +80,32 @@ skills:
   # the API, so the rest of this list stands on your word.
   - group: languages
     items:
-      - { name: javascript, channel: stable }      # detected · 117 KB
-      - { name: python,     channel: stable }      # detected ·  62 KB
-      - { name: java,       channel: stable }      # detected ·  37 KB
-      - { name: typescript, channel: stable }      # detected ·  32 KB
-      - { name: html,       channel: stable }      # detected ·  20 KB
-      - { name: css,        channel: stable }      # detected ·  14 KB
-      - { name: sql,        channel: stable }
-      - { name: rust,       channel: learning }
-  - group: frameworks
+      - { name: python, channel: stable }
+      - { name: javascript, channel: learning }
+      - { name: typescript, channel: learning }
+      - { name: java, channel: learning }
+      - { name: sql, channel: learning }
+  - group: ML and data
     items:
-      - { name: react,      channel: stable }      # detected
-      - { name: spring boot, channel: stable }     # detected
-      - { name: vite,       channel: stable }      # detected
-      - { name: next.js,    channel: stable }
-      - { name: fastapi,    channel: stable }
-      - { name: pytorch,    channel: learning }
-  - group: tools
+      - { name: pytorch, channel: stable }
+      - { name: scikit-learn, channel: stable }
+      - { name: opencv, channel: stable }
+      - { name: numpy, channel: learning }
+      - { name: pandas, channel: learning }
+      - { name: tensorflow, channel: learning }
+      - { name: librosa, channel: learning }
+  - group: web and tools
     items:
-      - { name: git,        channel: stable }
-      - { name: docker,     channel: stable }      # detected · Dockerfile
-      - { name: mysql,      channel: stable }      # detected
-      - { name: postgresql, channel: stable }
-      - { name: linux,      channel: stable }
+      - { name: git, channel: stable }
+      - { name: mysql, channel: learning }
+      - { name: postgresql, channel: learning }
+      - { name: powershell, channel: stable }
+      - { name: linux, channel: learning }
+      - { name: react, channel: learning }
+      - { name: next.js, channel: learning }
+      - { name: django, channel: learning }
+      - { name: firebase, channel: learning }
+      - { name: aws, channel: learning }
 
 timeline:
   # The system log — the story so far. Last entry pulses as "now".
@@ -137,6 +120,9 @@ timeline:
   - year: 2026
     title: full stack
     detail: student management system — react, spring boot, mysql, real crud
+  - year: 2026
+    title: audio deepfake research
+    detail: first-author ICMLDE research on 100K audio samples; 83.85% test accuracy
   - year: now
     title: arlecchino_os
     detail: building the operating system you are currently looking at
@@ -145,6 +131,7 @@ contact:
   email: flash6027@gmail.com
   links:
     - { label: github,   url: "https://github.com/WaifuPuller" }
+    - { label: repositories, url: "https://github.com/WaifuPuller?tab=repositories" }
     - { label: linkedin, url: "https://www.linkedin.com/in/aaditya-singh-408968357" }
 
 hidden:
@@ -216,7 +203,7 @@ labels:
     title: "package_manager"
     right: "pkg v{version}"
     command: "pkg list --installed"
-    footer: "{count} packages installed · 0 vulnerabilities · channels: stable / learning / experimental"
+    footer: "{count} packages installed · channels: stable / learning / experimental"
   timeline:
     title: "system_log"
     right: "journal --follow"
@@ -257,6 +244,36 @@ data:
   # Kept off until the profile repo exists; flip on and the
   # generator pulls real stats instead of nothing.
   github_api: true
+  featured_repositories: [CourseTide, diffvet, MemoLint]
   refresh_hours: 6
   # a repo pushed to more recently than this counts as "active"
   active_within_days: 90
+
+# Optional Crimson Command Center modules; absent in other personas.
+command_center:
+  identity_panel:
+    education: "B.Tech Artificial Intelligence & Machine Learning"
+    university: "Malla Reddy University | Class of 2028"
+    availability: "Open to AI/ML and software internships"
+    specialties: ["Machine learning & audio research", "Full-stack applications", "AI-assisted developer tooling"]
+  learning:
+    - { name: "Generative AI", detail: "LLM applications and structured outputs" }
+    - { name: "Cloud & deployment", detail: "Application hosting and infrastructure" }
+    - { name: "Software engineering", detail: "Testing, architecture and developer tools" }
+  wave_footer: true
+  research:
+    title: "Audio Deepfake Detection"
+    subtitle: "Mel-spectrogram + ResNet50 | first-author ICMLDE 2026 research"
+    metrics:
+      - { label: "AUDIO SAMPLES", value: "100,000" }
+      - { label: "TEST ACCURACY", value: "83.85%" }
+      - { label: "F1 SCORE", value: "83.97%" }
+      - { label: "EER", value: "16.80%" }
+  credentials:
+    - { issuer: "ORACLE", name: "OCI AI Foundations Associate" }
+    - { issuer: "ORACLE", name: "AI Vector Search Certified Professional" }
+    - { issuer: "NPTEL", name: "Cloud Computing | 90%" }
+    - { issuer: "HACKERRANK", name: "Software Engineer" }
+    - { issuer: "HACKERRANK", name: "SQL Advanced" }
+  telemetry: true
+  network: true

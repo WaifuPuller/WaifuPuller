@@ -113,7 +113,7 @@ def fetch_github(cfg: dict) -> dict | None:
                 "pushed": r.get("pushed_at") or "",
                 "fork": bool(r.get("fork")),
                 "archived": bool(r.get("archived")),
-            } for r in repos],
+            } for r in repos if not r.get("private", False) and r.get("visibility", "public") == "public"],
         }
         print(f"  live data: {live['public_repos']} repos, "
               f"{live['stars']} stars, {live['followers']} followers")
@@ -135,6 +135,13 @@ def auto_projects(cfg: dict, gh: dict | None) -> list:
     repos = [r for r in gh["repos"] if not r["fork"]]
     repos.sort(key=lambda r: r["pushed"], reverse=True)
     repos.sort(key=lambda r: r["stars"], reverse=True)   # stable: ties stay by date
+    featured = cfg.get("data", {}).get("featured_repositories")
+    if featured is not None:
+        by_name = {r["name"].casefold(): r for r in repos if not r["archived"]}
+        selected = [by_name[name.casefold()] for name in featured[:6] if name.casefold() in by_name]
+        selected_names = {r["name"].casefold() for r in selected}
+        extras = [r for r in repos if not r["archived"] and r["name"].casefold() not in selected_names]
+        repos = selected + extras[:max(0, 8 - len(selected))]
 
     today = datetime.date.today()
     fresh_days = int(cfg.get("data", {}).get("active_within_days", 90))
@@ -155,13 +162,14 @@ def auto_projects(cfg: dict, gh: dict | None) -> list:
             status = label(cfg, "explorer.status_active", "active")
 
         stack = r["topics"][:4] or ([r["language"]] if r["language"] else [])
+        curated = next((p for p in cfg.get("projects", []) if p["name"].casefold() == r["name"].casefold()), {})
         out.append({
             "name": r["name"],
             "type": r["language"].lower() if r["language"] else "repository",
             "since": r["created"] or "",
             "status": status,
-            "desc": r["desc"] or no_desc,
-            "stack": stack,
+            "desc": curated.get("desc") or r["desc"] or no_desc,
+            "stack": curated.get("stack") or stack,
             "stars": r["stars"],
         })
     print(f"  projects: {len(out)} pulled from GitHub (forks excluded)")
@@ -302,12 +310,12 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
     tagline = esc(ident["tagline"])
 
     note = str(ident["status_note"])
-    max_note = int((avail - 52) / 6.6) - len(str(ident["status"])) - 5
+    max_note = int((avail - 70) / 8.4) - len(str(ident["status"])) - 5
     if len(note) > max_note:
         note = note[: max_note - 1].rstrip() + "…"
     chip_text = esc(f'{ident["status"]}  —  {note}')
     chip_chars = len(f'{ident["status"]}  —  {note}')
-    chip_w = round(chip_chars * 6.6) + 52
+    chip_w = min(avail, round(chip_chars * 8.4) + 70)
     chip_y = 366
 
     return f"""
@@ -319,7 +327,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
           fill="{t['text_dim']}">{role}</text>
     <text class="in mono" style="animation-delay:{d2 + 0.1:.2f}s" x="{PAD_L}" y="340"
           font-size="12.5" font-style="italic"
-          fill="{t['text_faint']}">// {tagline}</text>
+          fill="{t['text_dim']}">// {tagline}</text>
 
     <g class="in" style="animation-delay:{d3:.2f}s">
       <rect x="{PAD_L}" y="{chip_y}" width="{chip_w}" height="30" rx="15"
@@ -327,7 +335,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
       <circle class="pulse" cx="{PAD_L + 17}" cy="{chip_y + 15}" r="3.6" fill="{t['ok']}"/>
       <circle cx="{PAD_L + 17}" cy="{chip_y + 15}" r="7.5" fill="{t['ok']}" opacity="0.14"/>
       <text class="mono" x="{PAD_L + 31}" y="{chip_y + 19.5}" font-size="11"
-            letter-spacing="1" fill="{t['text_dim']}">{chip_text}</text>
+            letter-spacing="0.3" fill="{t['text_dim']}">{chip_text}</text>
     </g>"""
 
 
@@ -480,7 +488,9 @@ def build_explorer(cfg: dict, gh: dict | None = None) -> str:
     if not projects:
         return ""
     # featured project rotates daily — the profile changes between visits
-    featured_i = day_index(len(projects))
+    curated_names = {n.casefold() for n in cfg.get('data', {}).get('featured_repositories', [])}
+    candidates = [i for i,p in enumerate(projects) if p['name'].casefold() in curated_names] or list(range(len(projects)))
+    featured_i = candidates[day_index(len(candidates))]
     featured = projects[featured_i]
 
     bar_h = 46
@@ -636,7 +646,7 @@ def build_packages(cfg: dict) -> str:
         body.append(
             f'<text class="in mono" style="animation-delay:{0.35 + ci * 0.12:.2f}s" '
             f'x="{x}" y="{top}" font-size="11" letter-spacing="2" '
-            f'fill="{t["text_faint"]}">{esc(str(group["group"]).upper())}/</text>'
+            f'fill="{t["text_dim"]}">{esc(str(group["group"]).upper())}/</text>'
         )
         y = top + 28
         for ri, item in enumerate(group["items"][:10]):
@@ -932,6 +942,15 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
         )
 
     imgs = stack(sections)
+    if cfg.get("command_center", {}).get("identity_panel") and src == "output":
+        imgs = imgs.replace("/hero.svg\"", "/hero.svg?v=2.1.2\"")
+    if cfg.get("command_center", {}).get("identity_panel"):
+        from urllib.parse import quote
+        user = cfg["identity"]["github_username"]
+        names = cfg.get("data", {}).get("featured_repositories", [])[:6]
+        shortcuts = " ".join(f'<a href="https://github.com/{quote(user,safe="")}/{quote(name,safe="")}"><img src="{src}/shortcut_{i}.svg" width="160" alt="{esc(name)}"/></a>' for i,name in enumerate(names))
+        if shortcuts:
+            imgs = imgs.replace('alt="repository explorer"/>', 'alt="repository explorer"/>\n  <p>'+shortcuts+'</p>')
 
     # progressive disclosure: each hidden panel is a terminal command
     blocks = []
@@ -968,6 +987,91 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
 
     return (f'{egg}<div align="center">\n  {imgs}\n</div>\n'
             f'{hidden_md}{tail_md}{link_line}')
+
+
+
+def command_panels(cfg, gh):
+    """Optional, identity-neutral panels. All live metrics are public-repo data."""
+    import datetime
+    from collections import Counter
+    import math
+    cc = cfg.get("command_center") or {}
+    t = cfg["theme"]
+    def txt(x, y, value, size=15, color="text", anchor="start"):
+        return f'<text class="mono" x="{x}" y="{y}" font-size="{size}" fill="{t[color]}" text-anchor="{anchor}">{esc(value)}</text>'
+    def tile(x, y, w, h):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{t["glass"]}" stroke="{t["line"]}" stroke-opacity=".09"/>'
+    def panel(name, right, height, body):
+        return (name, window(cfg, name, name, right, height, body), name.replace("_", " "))
+    repos = [r for r in (gh or {}).get("repos", []) if not r["fork"]]
+    identity = cc.get("identity_panel")
+    if identity:
+        b = txt(44, 85, identity["education"], 22)
+        b += txt(44, 113, identity["university"], 15, "text_dim")
+        b += txt(44, 145, identity["availability"], 14, "accent")
+        specialties = identity.get("specialties", [])[:3]
+        for i, item in enumerate(specialties):
+            y = 185 + i*30
+            b += txt(44,y,"> "+item,15)
+        yield panel("whoami", "identity --inspect", 285, b)
+    learning = cc.get("learning", [])
+    if learning:
+        b = ""
+        for i, item in enumerate(learning[:6]):
+            y = 65+i*52
+            b += tile(44,y,912,44)
+            b += txt(60,y+27,"EXPLORING",11,"accent")
+            b += txt(180,y+27,item["name"],14)
+            b += txt(470,y+27,item["detail"],12,"text_dim")
+        yield panel("learning_processes","ps --learning",85+52*len(learning[:6]),b)
+    research = cc.get("research")
+    if research:
+        b = txt(44, 85, research["title"], 24)
+        b += txt(44, 112, research["subtitle"], 13, "text_dim")
+        import math
+        pts = " ".join(f"{44+i*4},{157+math.sin(i*.8)*math.sin(i*.11)*22:.1f}" for i in range(229))
+        b += f'<polyline points="{pts}" fill="none" stroke="{t["accent"]}" stroke-width="1.5" class="pulse"/>'
+        b += txt(956, 190, "illustrative waveform", 10, "text_faint", "end")
+        for i,m in enumerate(research.get("metrics", [])[:4]):
+            x = 44+i*230
+            b += tile(x, 205, 218, 82)+txt(x+15, 244, m["value"], 27)+txt(x+15, 267, m["label"], 11, "accent")
+        yield panel("research_lab", "lab --results", 310, b)
+    if cc.get("network"):
+        projects = auto_projects(cfg, gh) or ([] if gh else cfg.get("projects", [])[:8])
+        b = ""
+        import math
+        nodes = projects[:8]
+        for i,p in enumerate(nodes):
+            a = 2*math.pi*i/max(1,len(nodes))
+            x,y = 500+320*math.cos(a), 220+120*math.sin(a)
+            b += f'<line x1="500" y1="220" x2="{x:.1f}" y2="{y:.1f}" stroke="{t["accent"]}" opacity=".35"/>'
+        b += f'<circle cx="500" cy="220" r="44" fill="{t["glass"]}" stroke="{t["accent"]}" class="pulse"/>'
+        b += txt(500,225,"CORE",15,"accent","middle")
+        for i,p in enumerate(nodes):
+            a = 2*math.pi*i/max(1,len(nodes))
+            x,y = 500+320*math.cos(a),220+120*math.sin(a)
+            b += tile(x-94,y-19,188,38)+txt(x,y+4,p["name"][:25],12,"text","middle")
+        b += txt(500,390,"Featured public repository constellation",12,"text_dim","middle")
+        yield panel("project_network","graph --mounted",415,b)
+    credentials = cc.get("credentials", [])
+    if credentials:
+        b = ""
+        for i,c in enumerate(credentials[:8]):
+            y=65+i*43
+            b += tile(44,y,912,35)+txt(60,y+23,c["issuer"],12,"accent")+txt(250,y+23,c["name"],14)
+        yield panel("credential_vault","certs --list",85+43*len(credentials[:8]),b)
+    if cc.get("telemetry"):
+        counts = Counter(r["language"] for r in repos if r["language"])
+        b = txt(44,80,"PRIMARY LANGUAGE / PUBLIC NON-FORK REPOSITORIES",13,"accent")
+        total = sum(counts.values())
+        for i,(lang,n) in enumerate(counts.most_common(7)):
+            y=105+i*33
+            b += txt(44,y+13,lang,13)+tile(230,y,620,15)
+            b += f'<rect x="230" y="{y}" width="{620*n/max(1,total):.1f}" height="15" rx="7" fill="{t["accent"]}"/>'
+            b += txt(950,y+13,f"{n} repos",12,"text_dim","end")
+        if not total:
+            b += txt(44,125,"Live language data unavailable",14,"text_dim")
+        yield panel("system_telemetry","stats --languages",155+33*len(counts.most_common(7)),b)
 
 
 def main(argv=None) -> int:
@@ -1012,9 +1116,17 @@ def main(argv=None) -> int:
 
     emit(sections, "hero", build_hero(cfg, portrait_uri),
          f'{cfg["identity"]["name"]} — {cfg["os"]["title"]}')
+    extra = list(command_panels(cfg, gh))
+    for name, svg, alt in extra:
+        if name == "whoami":
+            emit(sections, name, svg, alt)
     emit(sections, "explorer", build_explorer(cfg, gh), "repository explorer")
     emit(sections, "packages", build_packages(cfg), "installed packages")
     emit(sections, "timeline", build_timeline(cfg), "system log")
+
+    for name, svg, alt in extra:
+        if name != "whoami":
+            emit(sections, name, svg, alt)
 
     h = cfg.get("hidden", {})
     emit(hidden, "manual", build_manual(cfg), "manual page",
@@ -1025,6 +1137,27 @@ def main(argv=None) -> int:
          h.get("secret", {}).get("summary", "cat .secrets"))
 
     emit(tail, "footer", build_footer(cfg), "contact")
+    if cfg.get("command_center", {}).get("wave_footer"):
+        t = cfg["theme"]
+        wave = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75">
+<style>
+.a {{ animation: flow 8s linear infinite; }}
+.b {{ animation: flow 12s linear infinite reverse; }}
+.c {{ animation: flow 6s linear infinite; }}
+@keyframes flow {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-500px); }} }}
+@media (prefers-reduced-motion: reduce) {{ .a,.b,.c {{ animation: none; }} }}
+</style>
+<g class="a"><path d="M0 35 Q125 5 250 35 T500 35 T750 35 T1000 35 T1250 35 T1500 35 V75 H0Z" fill="{t["accent"]}" opacity=".18"/></g>
+<g class="b"><path d="M0 49 Q125 15 250 49 T500 49 T750 49 T1000 49 T1250 49 T1500 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/></g>
+<g class="c"><path d="M0 62 Q125 35 250 62 T500 62 T750 62 T1000 62 T1250 62 T1500 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></g>
+</svg>'''
+        emit(tail, "crimson_wave_live", wave, "crimson wave")
+
+    if cfg.get("command_center", {}).get("identity_panel"):
+        t = cfg["theme"]
+        for i, name in enumerate(cfg.get("data", {}).get("featured_repositories", [])[:6]):
+            shortcut = f'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="34" viewBox="0 0 160 34"><rect x="1" y="1" width="158" height="32" rx="8" fill="{t["glass"]}" stroke="{t["accent"]}" stroke-opacity=".55"/><text x="80" y="21" text-anchor="middle" font-family="monospace" font-size="11" fill="{t["accent_soft"]}">{esc(name)} &#8599;</text></svg>'
+            (out_dir / f"shortcut_{i}.svg").write_text(shortcut, encoding="utf-8")
 
     readme_path.write_text(
         build_readme(cfg, sections, hidden, tail, src), encoding="utf-8")

@@ -41,6 +41,8 @@ def valid_svg(svg: str):
 
 
 base = g.load_config()
+# Generic generator tests exercise legacy ranking independently of persona settings.
+base.get("data", {}).pop("featured_repositories", None)
 
 # ---- 1. baseline -------------------------------------------------
 run("baseline placeholder hero is valid XML, no external refs",
@@ -217,6 +219,21 @@ def live_data_real():
     assert live["public_repos"] > 0 and "repo_stars" in live
     valid_svg(g.build_explorer(c, live))
 run("live data: real fetch (octocat) + explorer integration", live_data_real)
+
+def curated_projects():
+    c = copy.deepcopy(base)
+    c["data"]["featured_repositories"] = ["CourseTide", "diffvet", "missing"]
+    def entry(name, fork=False, archived=False):
+        return dict(name=name, desc="demo", language="Python", topics=[],
+                    stars=1, created="2026", pushed="2026-12-01",
+                    fork=fork, archived=archived)
+    live = {"repos": [entry("other"), entry("diffvet"), entry("CourseTide"),
+                      entry("missing", archived=True)]}
+    assert [p["name"] for p in g.auto_projects(c, live)] == ["CourseTide", "diffvet", "other"]
+    del c["data"]["featured_repositories"]
+    assert len(g.auto_projects(c, live)) == 4
+run("curated projects: ordering, archived exclusion and legacy mode", curated_projects)
+
 
 # ---- 10. hidden layers -------------------------------------------
 run("manual page valid", lambda: valid_svg(g.build_manual(base)))
@@ -421,7 +438,10 @@ def auto_field_mapping():
     p = {x["name"]: x for x in g.auto_projects(base, FAKE_GH)}
     assert p["shelved"]["status"] == "archived"
     assert p["zzz-old"]["status"] == "dormant", "stale repo must not read active"
-    assert p["hot"]["status"] == "active"
+    import datetime
+    age = (datetime.date.today() - datetime.date(2026, 8, 6)).days
+    expected = "dormant" if age > int(base["data"]["active_within_days"]) else "active"
+    assert p["hot"]["status"] == expected
     assert p["hot"]["type"] == "python" and p["hot"]["since"] == "2025"
     assert len(p["hot"]["stack"]) == 4, "topics capped to fit the panel"
     assert p["zzz-old"]["desc"], "a repo with no description still needs text"
@@ -435,10 +455,10 @@ def auto_drives_explorer():
     svg = g.build_explorer(c, FAKE_GH)
     valid_svg(svg)
     assert "hot" in svg
-    for placeholder in ("campus-print", "counselling-platform", "playground"):
+    for placeholder in (p["name"] for p in c["projects"]):
         assert placeholder not in svg, "config fallback must not win over live data"
     # and without live data the fallback keeps the panel alive
-    assert "campus-print" in g.build_explorer(c, None)
+    assert c["projects"][0]["name"] in g.build_explorer(c, None)
 run("auto projects: live data wins, config is the offline fallback",
     auto_drives_explorer)
 
@@ -454,6 +474,20 @@ def auto_hostile_repos():
     assert g.auto_projects(base, None) == []
 run("auto projects: hostile names and unparseable dates are safe",
     auto_hostile_repos)
+
+def command_center_panels():
+    c = copy.deepcopy(base)
+    panels = list(g.command_panels(c, FAKE_GH))
+    assert len(panels) == 6
+    assert {'whoami', 'learning_processes'} <= {name for name, _, _ in panels}
+    assert all(name != 'activity_monitor' for name, _, _ in panels)
+    for name, svg, alt in panels:
+        valid_svg(svg)
+    for name, svg, alt in g.command_panels(c, None):
+        valid_svg(svg)
+    c.pop("command_center", None)
+    assert not list(g.command_panels(c, FAKE_GH))
+run("command center: six panels, offline fallback, optional persona", command_center_panels)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
