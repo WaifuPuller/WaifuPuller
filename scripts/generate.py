@@ -115,79 +115,6 @@ def fetch_github(cfg: dict) -> dict | None:
                 "archived": bool(r.get("archived")),
             } for r in repos if not r.get("private", False) and r.get("visibility", "public") == "public"],
         }
-        if cfg.get("command_center", {}).get("activity"):
-            try:
-                token = os.environ.get("CONTRIBUTIONS_TOKEN") or os.environ.get("GITHUB_TOKEN")
-                if token:
-                    query = """query($login: String!) {
-                      user(login: $login) { contributionsCollection {
-                        contributionCalendar { totalContributions weeks {
-                          contributionDays { date weekday contributionCount }
-                        } }
-                      } }
-                    }"""
-                    req = urllib.request.Request("https://api.github.com/graphql",
-                        data=json.dumps({"query": query, "variables": {"login": user}}).encode(),
-                        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                                 "User-Agent": "profile-os-generator"})
-                    with urllib.request.urlopen(req, timeout=15) as response:
-                        result = json.load(response)
-                    live["contributions"] = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-            except Exception as e:
-                print(f"  contribution calendar unavailable ({type(e).__name__})")
-        # Prefer the public profile calendar itself when available, so the
-        # displayed counts follow what a visitor sees on GitHub.
-        if cfg.get("command_center", {}).get("activity"):
-            try:
-                import datetime
-                from html.parser import HTMLParser
-                class CalendarParser(HTMLParser):
-                    def __init__(self):
-                        super().__init__()
-                        self.days = {}
-                        self.tooltips = {}
-                        self.current = None
-                    def handle_starttag(self, tag, attrs):
-                        a = dict(attrs)
-                        if a.get("data-date") and a.get("id"):
-                            self.days[a["id"]] = a["data-date"]
-                        if tag == "tool-tip":
-                            self.current = a.get("for")
-                    def handle_data(self, data):
-                        if self.current:
-                            self.tooltips[self.current] = self.tooltips.get(self.current, "") + data
-                    def handle_endtag(self, tag):
-                        if tag == "tool-tip":
-                            self.current = None
-                import re
-                req = urllib.request.Request(f"https://github.com/users/{user}/contributions",
-                    headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
-                with urllib.request.urlopen(req, timeout=15) as response:
-                    parser = CalendarParser()
-                    parser.feed(response.read().decode("utf-8"))
-                days = []
-                for key, date in parser.days.items():
-                    tip = parser.tooltips.get(key, "").strip()
-                    match = re.search(r"([\\d,]+) contributions?", tip)
-                    if match:
-                        n = int(match.group(1).replace(",", ""))
-                    elif "No contributions" in tip:
-                        n = 0
-                    else:
-                        continue
-                    d = datetime.date.fromisoformat(date)
-                    days.append({"date": date, "weekday": (d.weekday()+1)%7, "contributionCount": n})
-                if len(days) >= 365 and len(days) == len(parser.days):
-                    weeks = {}
-                    for day in sorted(days, key=lambda d: d["date"]):
-                        d = datetime.date.fromisoformat(day["date"])
-                        sunday = d-datetime.timedelta(days=day["weekday"])
-                        weeks.setdefault(sunday, []).append(day)
-                    live["contributions"] = {"totalContributions": sum(d["contributionCount"] for d in days),
-                        "weeks": [{"contributionDays": v} for v in weeks.values()]}
-                    print("  contribution calendar: public profile HTML")
-            except Exception as e:
-                print(f"  public profile calendar unavailable ({type(e).__name__})")
         print(f"  live data: {live['public_repos']} repos, "
               f"{live['stars']} stars, {live['followers']} followers")
         return live
@@ -1065,23 +992,6 @@ def command_panels(cfg, gh):
     def panel(name, right, height, body):
         return (name, window(cfg, name, name, right, height, body), name.replace("_", " "))
     repos = [r for r in (gh or {}).get("repos", []) if not r["fork"]]
-    if cc.get("activity"):
-        calendar = (gh or {}).get("contributions")
-        b = txt(44, 80, "GITHUB CONTRIBUTIONS / PAST YEAR", 13, "accent")
-        if calendar:
-            weeks = calendar.get("weeks", [])[-54:]
-            for i, week in enumerate(weeks):
-                for day in week.get("contributionDays", []):
-                    n = day["contributionCount"]
-                    x, y = 44+i*17, 101+day["weekday"]*19
-                    opacity = min(1, .30 + .18 * math.log2(n+1)) if n else 1
-                    b += f'<rect x="{x}" y="{y}" width="14" height="16" rx="3" fill="{t["accent"] if n else t["glass"]}" opacity="{opacity:.2f}"><title>{esc(day["date"])}: {n} contributions</title></rect>'
-            b += txt(44, 274, f'{calendar["totalContributions"]:,} contributions', 25)
-            b += txt(956, 274, "Source: GitHub contribution calendar", 12, "text_dim", "end")
-        else:
-            b += txt(44, 135, "Contribution calendar unavailable", 22)
-            b += txt(44, 165, "Requires a GitHub token with contribution-calendar access.", 13, "text_dim")
-        yield panel("activity_monitor", "activity --contributions", 300, b)
     research = cc.get("research")
     if research:
         b = txt(44, 85, research["title"], 24)
