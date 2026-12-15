@@ -315,7 +315,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
         note = note[: max_note - 1].rstrip() + "…"
     chip_text = esc(f'{ident["status"]}  —  {note}')
     chip_chars = len(f'{ident["status"]}  —  {note}')
-    chip_w = round(chip_chars * 6.6) + 52
+    chip_w = min(avail, round(chip_chars * 8.0) + 58)
     chip_y = 366
 
     return f"""
@@ -327,7 +327,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
           fill="{t['text_dim']}">{role}</text>
     <text class="in mono" style="animation-delay:{d2 + 0.1:.2f}s" x="{PAD_L}" y="340"
           font-size="12.5" font-style="italic"
-          fill="{t['text_faint']}">// {tagline}</text>
+          fill="{t['text_dim']}">// {tagline}</text>
 
     <g class="in" style="animation-delay:{d3:.2f}s">
       <rect x="{PAD_L}" y="{chip_y}" width="{chip_w}" height="30" rx="15"
@@ -488,7 +488,9 @@ def build_explorer(cfg: dict, gh: dict | None = None) -> str:
     if not projects:
         return ""
     # featured project rotates daily — the profile changes between visits
-    featured_i = day_index(len(projects))
+    curated_names = {n.casefold() for n in cfg.get('data', {}).get('featured_repositories', [])}
+    candidates = [i for i,p in enumerate(projects) if p['name'].casefold() in curated_names] or list(range(len(projects)))
+    featured_i = candidates[day_index(len(candidates))]
     featured = projects[featured_i]
 
     bar_h = 46
@@ -644,7 +646,7 @@ def build_packages(cfg: dict) -> str:
         body.append(
             f'<text class="in mono" style="animation-delay:{0.35 + ci * 0.12:.2f}s" '
             f'x="{x}" y="{top}" font-size="11" letter-spacing="2" '
-            f'fill="{t["text_faint"]}">{esc(str(group["group"]).upper())}/</text>'
+            f'fill="{t["text_dim"]}">{esc(str(group["group"]).upper())}/</text>'
         )
         y = top + 28
         for ri, item in enumerate(group["items"][:10]):
@@ -944,9 +946,9 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
         from urllib.parse import quote
         user = cfg["identity"]["github_username"]
         names = cfg.get("data", {}).get("featured_repositories", [])[:6]
-        shortcuts = " &nbsp;·&nbsp; ".join(f'<a href="https://github.com/{quote(user,safe="")}/{quote(name,safe="")}">{esc(name)}</a>' for name in names)
+        shortcuts = " ".join(f'<a href="https://github.com/{quote(user,safe="")}/{quote(name,safe="")}"><img src="{src}/shortcut_{i}.svg" width="160" alt="{esc(name)}"/></a>' for i,name in enumerate(names))
         if shortcuts:
-            imgs = imgs.replace('alt="repository explorer"/>', 'alt="repository explorer"/>\n  <p>Featured project links: '+shortcuts+'</p>')
+            imgs = imgs.replace('alt="repository explorer"/>', 'alt="repository explorer"/>\n  <p>'+shortcuts+'</p>')
 
     # progressive disclosure: each hidden panel is a terminal command
     blocks = []
@@ -1137,6 +1139,12 @@ def main(argv=None) -> int:
         t = cfg["theme"]
         wave = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 75" width="1000" height="75"><path d="M0 35 Q250 0 500 35 T1000 35 V75 H0Z" fill="{t["accent"]}" opacity=".18"/><path d="M0 49 Q250 14 500 49 T1000 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/><path d="M0 62 Q250 35 500 62 T1000 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></svg>'
         emit(tail, "crimson_wave", wave, "crimson wave")
+
+    if cfg.get("command_center", {}).get("identity_panel"):
+        t = cfg["theme"]
+        for i, name in enumerate(cfg.get("data", {}).get("featured_repositories", [])[:6]):
+            shortcut = f'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="34" viewBox="0 0 160 34"><rect x="1" y="1" width="158" height="32" rx="8" fill="{t["glass"]}" stroke="{t["accent"]}" stroke-opacity=".55"/><text x="80" y="21" text-anchor="middle" font-family="monospace" font-size="11" fill="{t["accent_soft"]}">{esc(name)} &#8599;</text></svg>'
+            (out_dir / f"shortcut_{i}.svg").write_text(shortcut, encoding="utf-8")
 
     readme_path.write_text(
         build_readme(cfg, sections, hidden, tail, src), encoding="utf-8")
