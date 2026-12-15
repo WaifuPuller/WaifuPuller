@@ -113,7 +113,7 @@ def fetch_github(cfg: dict) -> dict | None:
                 "pushed": r.get("pushed_at") or "",
                 "fork": bool(r.get("fork")),
                 "archived": bool(r.get("archived")),
-            } for r in repos],
+            } for r in repos if not r.get("private", False) and r.get("visibility", "public") == "public"],
         }
         print(f"  live data: {live['public_repos']} repos, "
               f"{live['stars']} stars, {live['followers']} followers")
@@ -135,6 +135,10 @@ def auto_projects(cfg: dict, gh: dict | None) -> list:
     repos = [r for r in gh["repos"] if not r["fork"]]
     repos.sort(key=lambda r: r["pushed"], reverse=True)
     repos.sort(key=lambda r: r["stars"], reverse=True)   # stable: ties stay by date
+    featured = cfg.get("data", {}).get("featured_repositories")
+    if featured is not None:
+        by_name = {r["name"].casefold(): r for r in repos if not r["archived"]}
+        repos = [by_name[name.casefold()] for name in featured if name.casefold() in by_name]
 
     today = datetime.date.today()
     fresh_days = int(cfg.get("data", {}).get("active_within_days", 90))
