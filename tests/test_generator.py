@@ -478,7 +478,8 @@ run("auto projects: hostile names and unparseable dates are safe",
 def command_center_panels():
     c = copy.deepcopy(base)
     panels = list(g.command_panels(c, FAKE_GH))
-    assert len(panels) == 4
+    assert len(panels) == 6
+    assert {'whoami', 'learning_processes'} <= {name for name, _, _ in panels}
     assert all(name != 'activity_monitor' for name, _, _ in panels)
     for name, svg, alt in panels:
         valid_svg(svg)
@@ -486,7 +487,7 @@ def command_center_panels():
         valid_svg(svg)
     c.pop("command_center", None)
     assert not list(g.command_panels(c, FAKE_GH))
-run("command center: four panels, offline fallback, optional persona", command_center_panels)
+run("command center: six panels, offline fallback, optional persona", command_center_panels)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
