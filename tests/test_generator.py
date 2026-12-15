@@ -218,6 +218,21 @@ def live_data_real():
     valid_svg(g.build_explorer(c, live))
 run("live data: real fetch (octocat) + explorer integration", live_data_real)
 
+def curated_projects():
+    c = copy.deepcopy(base)
+    c["data"]["featured_repositories"] = ["CourseTide", "diffvet", "missing"]
+    def entry(name, fork=False, archived=False):
+        return dict(name=name, desc="demo", language="Python", topics=[],
+                    stars=1, created="2026", pushed="2026-12-01",
+                    fork=fork, archived=archived)
+    live = {"repos": [entry("other"), entry("diffvet"), entry("CourseTide"),
+                      entry("missing", archived=True)]}
+    assert [p["name"] for p in g.auto_projects(c, live)] == ["CourseTide", "diffvet"]
+    del c["data"]["featured_repositories"]
+    assert len(g.auto_projects(c, live)) == 4
+run("curated projects: ordering, archived exclusion and legacy mode", curated_projects)
+
+
 # ---- 10. hidden layers -------------------------------------------
 run("manual page valid", lambda: valid_svg(g.build_manual(base)))
 run("system info valid", lambda: valid_svg(g.build_system(base)))
