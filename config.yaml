@@ -258,5 +258,4 @@ command_center:
     - { issuer: "HACKERRANK", name: "Software Engineer" }
     - { issuer: "HACKERRANK", name: "SQL Advanced" }
   telemetry: true
-  activity: true
   network: true
