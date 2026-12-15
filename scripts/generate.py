@@ -310,7 +310,7 @@ def build_identity_block(cfg: dict, t: dict, base_delay: float) -> str:
     tagline = esc(ident["tagline"])
 
     note = str(ident["status_note"])
-    max_note = int((avail - 52) / 6.6) - len(str(ident["status"])) - 5
+    max_note = int((avail - 70) / 8.4) - len(str(ident["status"])) - 5
     if len(note) > max_note:
         note = note[: max_note - 1].rstrip() + "…"
     chip_text = esc(f'{ident["status"]}  —  {note}')
@@ -937,11 +937,13 @@ def build_readme(cfg: dict, sections: list, hidden: list, tail: list,
                  src: str = "output") -> str:
     def stack(items):
         return "\n  ".join(
-            f'<img src="{src}/{name}.svg?v=2.1.1" width="100%" alt="{esc(alt)}"/>'
+            f'<img src="{src}/{name}.svg" width="100%" alt="{esc(alt)}"/>'
             for name, alt in items
         )
 
     imgs = stack(sections)
+    if cfg.get("command_center", {}).get("identity_panel") and src == "output":
+        imgs = imgs.replace("/hero.svg\"", "/hero.svg?v=2.1.2\"")
     if cfg.get("command_center", {}).get("identity_panel"):
         from urllib.parse import quote
         user = cfg["identity"]["github_username"]
@@ -1149,7 +1151,7 @@ def main(argv=None) -> int:
 <g class="b"><path d="M0 49 Q125 15 250 49 T500 49 T750 49 T1000 49 T1250 49 T1500 49 V75 H0Z" fill="{t["accent"]}" opacity=".35"/></g>
 <g class="c"><path d="M0 62 Q125 35 250 62 T500 62 T750 62 T1000 62 T1250 62 T1500 62 V75 H0Z" fill="{t["accent"]}" opacity=".7"/></g>
 </svg>'''
-        emit(tail, "crimson_wave", wave, "crimson wave")
+        emit(tail, "crimson_wave_live", wave, "crimson wave")
 
     if cfg.get("command_center", {}).get("identity_panel"):
         t = cfg["theme"]
