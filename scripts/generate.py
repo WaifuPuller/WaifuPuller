@@ -138,7 +138,10 @@ def auto_projects(cfg: dict, gh: dict | None) -> list:
     featured = cfg.get("data", {}).get("featured_repositories")
     if featured is not None:
         by_name = {r["name"].casefold(): r for r in repos if not r["archived"]}
-        repos = [by_name[name.casefold()] for name in featured if name.casefold() in by_name]
+        selected = [by_name[name.casefold()] for name in featured[:6] if name.casefold() in by_name]
+        selected_names = {r["name"].casefold() for r in selected}
+        extras = [r for r in repos if not r["archived"] and r["name"].casefold() not in selected_names]
+        repos = selected + extras[:max(0, 8 - len(selected))]
 
     today = datetime.date.today()
     fresh_days = int(cfg.get("data", {}).get("active_within_days", 90))
